@@ -1,0 +1,16 @@
+diff --git a/rl/v15/util/wandb.py b/rl/v15/util/wandb.py
+index 377749e..fa1764e 100644
+--- a/rl/v15/util/wandb.py
++++ b/rl/v15/util/wandb.py
+@@ -2,7 +2,10 @@ import pygit2
+ import os
+ import tempfile
+ import json
+-import vastai_sdk
++try:
++    import vastai_sdk
++except ImportError:
++    vastai_sdk = None
+ from datetime import datetime
+ 
+ 

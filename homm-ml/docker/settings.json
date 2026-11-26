@@ -1,0 +1,31 @@
+{
+  "adventure": {
+    "enemyMoveTime": 25,
+    "heroMoveTime": 25
+  },
+  "ai": {
+    "adventureAlliedAI": "EmptyAI",
+    "adventureEnemyAI": "EmptyAI",
+    "combatAlliedAI": "BattleAI",
+    "combatEnemyAI": "MMAI",
+    "combatNeutralAI": "MMAI",
+    "mmaiModel": ""
+  },
+  "general": {
+    "music": 0,
+    "sound": 0
+  },
+  "mods": {
+    "validation": "off"
+  },
+  "video": {
+    "resolution": {
+      "width": 1280,
+      "height": 800
+    },
+    "fullscreen": false,
+    "targetfps": 20,
+    "vsync": false,
+    "driver": "software"
+  }
+}

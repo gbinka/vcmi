@@ -1,0 +1,23 @@
+services:
+  homm:
+    image: homm-novnc:latest
+    container_name: homm-novnc
+    init: true
+    restart: unless-stopped
+    ports:
+      # noVNC is published on localhost only; put a reverse proxy with TLS + authentication in front of it.
+      - "127.0.0.1:${HOMM_NOVNC_PORT:-6091}:6080"
+    environment:
+      VNC_GEOMETRY: "1280x800"
+    volumes:
+      - homm-saves:/opt/vcmi/data/Saves
+    # Low priority vs. the websites on this host (default cpu_shares is 1024)
+    cpu_shares: 256
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 3g
+
+volumes:
+  homm-saves:

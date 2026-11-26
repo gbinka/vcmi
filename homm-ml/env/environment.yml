@@ -1,0 +1,23 @@
+channels:
+  - conda-forge
+dependencies:
+  - ccache
+  - cmake<4
+  - libboost-devel
+  - libcurl
+  - libiconv
+  - luajit
+  - minizip
+  - ninja
+  - onnxruntime-cpp
+  - pip
+  - pkg-config
+  - python=3.12
+  - sdl2
+  - sdl2_image
+  - sdl2_mixer
+  - sdl2_ttf
+  - sqlite
+  - tbb-devel
+  - xz
+  - zlib
