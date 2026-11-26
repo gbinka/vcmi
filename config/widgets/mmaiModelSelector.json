@@ -1,0 +1,1134 @@
+// Dropdown on the battle screen that selects the MMAI model used by the enemy battle AI.
+// Built by BattleWindow::createMMAIModelSelector(); items are filled from MMAI/models/*.onnx
+{
+	"name": "mmaiModel",
+	"type": "comboBox",
+	"image": "lobby/dropdown",
+	"imageOrder": [
+	 0,
+	 1,
+	 0,
+	 0
+	],
+	"position": {
+	 "x": 0,
+	 "y": 0
+	},
+	"help": {"hover": "Battle AI model", "help": "{Battle AI model}\n\nSelect the model (ONNX network or scripted bot) that controls the enemy army in battle. A change takes effect from the next enemy unit's turn and is kept for all later battles until the game is restarted."},
+	"dropDownPosition": {
+	 "x": -60,
+	 "y": 20
+	},
+	"items": [
+	 {
+	  "name": "mmaiModelLabel",
+	  "type": "label",
+	  "font": "small",
+	  "alignment": "center",
+	  "color": "white",
+	  "position": {
+	   "x": 100,
+	   "y": 9
+	  },
+	  "text": ""
+	 }
+	],
+	"dropDown": {
+	 "items": [
+	  {
+	   "type": "texture",
+	   "image": "DiBoxBck",
+	   "color": "blue",
+	   "rect": {
+	    "x": 0,
+	    "y": 0,
+	    "w": 320,
+	    "h": 324
+	   }
+	  },
+	  {
+	   "type": "transparentFilledRectangle",
+	   "rect": {
+	    "x": 0,
+	    "y": 0,
+	    "w": 320,
+	    "h": 324
+	   },
+	   "color": [
+	    0,
+	    0,
+	    0,
+	    0
+	   ],
+	   "colorLine": [
+	    64,
+	    80,
+	    128,
+	    255
+	   ]
+	  },
+	  {
+	   "type": "item",
+	   "position": {
+	    "x": 2,
+	    "y": 2
+	   },
+	   "items": [
+	    {
+	     "type": "transparentFilledRectangle",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ],
+	     "colorLine": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ]
+	    },
+	    {
+	     "type": "label",
+	     "name": "labelName",
+	     "font": "small",
+	     "alignment": "left",
+	     "color": "white",
+	     "position": {
+	      "x": 4,
+	      "y": 2
+	     }
+	    },
+	    {
+	     "type": "transparentFilledRectangle",
+	     "name": "hoverImage",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      0
+	     ],
+	     "colorLine": [
+	      255,
+	      255,
+	      0,
+	      255
+	     ]
+	    }
+	   ]
+	  },
+	  {
+	   "type": "item",
+	   "position": {
+	    "x": 2,
+	    "y": 22
+	   },
+	   "items": [
+	    {
+	     "type": "transparentFilledRectangle",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ],
+	     "colorLine": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ]
+	    },
+	    {
+	     "type": "label",
+	     "name": "labelName",
+	     "font": "small",
+	     "alignment": "left",
+	     "color": "white",
+	     "position": {
+	      "x": 4,
+	      "y": 2
+	     }
+	    },
+	    {
+	     "type": "transparentFilledRectangle",
+	     "name": "hoverImage",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      0
+	     ],
+	     "colorLine": [
+	      255,
+	      255,
+	      0,
+	      255
+	     ]
+	    }
+	   ]
+	  },
+	  {
+	   "type": "item",
+	   "position": {
+	    "x": 2,
+	    "y": 42
+	   },
+	   "items": [
+	    {
+	     "type": "transparentFilledRectangle",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ],
+	     "colorLine": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ]
+	    },
+	    {
+	     "type": "label",
+	     "name": "labelName",
+	     "font": "small",
+	     "alignment": "left",
+	     "color": "white",
+	     "position": {
+	      "x": 4,
+	      "y": 2
+	     }
+	    },
+	    {
+	     "type": "transparentFilledRectangle",
+	     "name": "hoverImage",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      0
+	     ],
+	     "colorLine": [
+	      255,
+	      255,
+	      0,
+	      255
+	     ]
+	    }
+	   ]
+	  },
+	  {
+	   "type": "item",
+	   "position": {
+	    "x": 2,
+	    "y": 62
+	   },
+	   "items": [
+	    {
+	     "type": "transparentFilledRectangle",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ],
+	     "colorLine": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ]
+	    },
+	    {
+	     "type": "label",
+	     "name": "labelName",
+	     "font": "small",
+	     "alignment": "left",
+	     "color": "white",
+	     "position": {
+	      "x": 4,
+	      "y": 2
+	     }
+	    },
+	    {
+	     "type": "transparentFilledRectangle",
+	     "name": "hoverImage",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      0
+	     ],
+	     "colorLine": [
+	      255,
+	      255,
+	      0,
+	      255
+	     ]
+	    }
+	   ]
+	  },
+	  {
+	   "type": "item",
+	   "position": {
+	    "x": 2,
+	    "y": 82
+	   },
+	   "items": [
+	    {
+	     "type": "transparentFilledRectangle",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ],
+	     "colorLine": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ]
+	    },
+	    {
+	     "type": "label",
+	     "name": "labelName",
+	     "font": "small",
+	     "alignment": "left",
+	     "color": "white",
+	     "position": {
+	      "x": 4,
+	      "y": 2
+	     }
+	    },
+	    {
+	     "type": "transparentFilledRectangle",
+	     "name": "hoverImage",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      0
+	     ],
+	     "colorLine": [
+	      255,
+	      255,
+	      0,
+	      255
+	     ]
+	    }
+	   ]
+	  },
+	  {
+	   "type": "item",
+	   "position": {
+	    "x": 2,
+	    "y": 102
+	   },
+	   "items": [
+	    {
+	     "type": "transparentFilledRectangle",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ],
+	     "colorLine": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ]
+	    },
+	    {
+	     "type": "label",
+	     "name": "labelName",
+	     "font": "small",
+	     "alignment": "left",
+	     "color": "white",
+	     "position": {
+	      "x": 4,
+	      "y": 2
+	     }
+	    },
+	    {
+	     "type": "transparentFilledRectangle",
+	     "name": "hoverImage",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      0
+	     ],
+	     "colorLine": [
+	      255,
+	      255,
+	      0,
+	      255
+	     ]
+	    }
+	   ]
+	  },
+	  {
+	   "type": "item",
+	   "position": {
+	    "x": 2,
+	    "y": 122
+	   },
+	   "items": [
+	    {
+	     "type": "transparentFilledRectangle",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ],
+	     "colorLine": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ]
+	    },
+	    {
+	     "type": "label",
+	     "name": "labelName",
+	     "font": "small",
+	     "alignment": "left",
+	     "color": "white",
+	     "position": {
+	      "x": 4,
+	      "y": 2
+	     }
+	    },
+	    {
+	     "type": "transparentFilledRectangle",
+	     "name": "hoverImage",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      0
+	     ],
+	     "colorLine": [
+	      255,
+	      255,
+	      0,
+	      255
+	     ]
+	    }
+	   ]
+	  },
+	  {
+	   "type": "item",
+	   "position": {
+	    "x": 2,
+	    "y": 142
+	   },
+	   "items": [
+	    {
+	     "type": "transparentFilledRectangle",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ],
+	     "colorLine": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ]
+	    },
+	    {
+	     "type": "label",
+	     "name": "labelName",
+	     "font": "small",
+	     "alignment": "left",
+	     "color": "white",
+	     "position": {
+	      "x": 4,
+	      "y": 2
+	     }
+	    },
+	    {
+	     "type": "transparentFilledRectangle",
+	     "name": "hoverImage",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      0
+	     ],
+	     "colorLine": [
+	      255,
+	      255,
+	      0,
+	      255
+	     ]
+	    }
+	   ]
+	  },
+	  {
+	   "type": "item",
+	   "position": {
+	    "x": 2,
+	    "y": 162
+	   },
+	   "items": [
+	    {
+	     "type": "transparentFilledRectangle",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ],
+	     "colorLine": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ]
+	    },
+	    {
+	     "type": "label",
+	     "name": "labelName",
+	     "font": "small",
+	     "alignment": "left",
+	     "color": "white",
+	     "position": {
+	      "x": 4,
+	      "y": 2
+	     }
+	    },
+	    {
+	     "type": "transparentFilledRectangle",
+	     "name": "hoverImage",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      0
+	     ],
+	     "colorLine": [
+	      255,
+	      255,
+	      0,
+	      255
+	     ]
+	    }
+	   ]
+	  },
+	  {
+	   "type": "item",
+	   "position": {
+	    "x": 2,
+	    "y": 182
+	   },
+	   "items": [
+	    {
+	     "type": "transparentFilledRectangle",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ],
+	     "colorLine": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ]
+	    },
+	    {
+	     "type": "label",
+	     "name": "labelName",
+	     "font": "small",
+	     "alignment": "left",
+	     "color": "white",
+	     "position": {
+	      "x": 4,
+	      "y": 2
+	     }
+	    },
+	    {
+	     "type": "transparentFilledRectangle",
+	     "name": "hoverImage",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      0
+	     ],
+	     "colorLine": [
+	      255,
+	      255,
+	      0,
+	      255
+	     ]
+	    }
+	   ]
+	  },
+	  {
+	   "type": "item",
+	   "position": {
+	    "x": 2,
+	    "y": 202
+	   },
+	   "items": [
+	    {
+	     "type": "transparentFilledRectangle",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ],
+	     "colorLine": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ]
+	    },
+	    {
+	     "type": "label",
+	     "name": "labelName",
+	     "font": "small",
+	     "alignment": "left",
+	     "color": "white",
+	     "position": {
+	      "x": 4,
+	      "y": 2
+	     }
+	    },
+	    {
+	     "type": "transparentFilledRectangle",
+	     "name": "hoverImage",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      0
+	     ],
+	     "colorLine": [
+	      255,
+	      255,
+	      0,
+	      255
+	     ]
+	    }
+	   ]
+	  },
+	  {
+	   "type": "item",
+	   "position": {
+	    "x": 2,
+	    "y": 222
+	   },
+	   "items": [
+	    {
+	     "type": "transparentFilledRectangle",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ],
+	     "colorLine": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ]
+	    },
+	    {
+	     "type": "label",
+	     "name": "labelName",
+	     "font": "small",
+	     "alignment": "left",
+	     "color": "white",
+	     "position": {
+	      "x": 4,
+	      "y": 2
+	     }
+	    },
+	    {
+	     "type": "transparentFilledRectangle",
+	     "name": "hoverImage",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      0
+	     ],
+	     "colorLine": [
+	      255,
+	      255,
+	      0,
+	      255
+	     ]
+	    }
+	   ]
+	  },
+	  {
+	   "type": "item",
+	   "position": {
+	    "x": 2,
+	    "y": 242
+	   },
+	   "items": [
+	    {
+	     "type": "transparentFilledRectangle",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ],
+	     "colorLine": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ]
+	    },
+	    {
+	     "type": "label",
+	     "name": "labelName",
+	     "font": "small",
+	     "alignment": "left",
+	     "color": "white",
+	     "position": {
+	      "x": 4,
+	      "y": 2
+	     }
+	    },
+	    {
+	     "type": "transparentFilledRectangle",
+	     "name": "hoverImage",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      0
+	     ],
+	     "colorLine": [
+	      255,
+	      255,
+	      0,
+	      255
+	     ]
+	    }
+	   ]
+	  },
+	  {
+	   "type": "item",
+	   "position": {
+	    "x": 2,
+	    "y": 262
+	   },
+	   "items": [
+	    {
+	     "type": "transparentFilledRectangle",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ],
+	     "colorLine": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ]
+	    },
+	    {
+	     "type": "label",
+	     "name": "labelName",
+	     "font": "small",
+	     "alignment": "left",
+	     "color": "white",
+	     "position": {
+	      "x": 4,
+	      "y": 2
+	     }
+	    },
+	    {
+	     "type": "transparentFilledRectangle",
+	     "name": "hoverImage",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      0
+	     ],
+	     "colorLine": [
+	      255,
+	      255,
+	      0,
+	      255
+	     ]
+	    }
+	   ]
+	  },
+	  {
+	   "type": "item",
+	   "position": {
+	    "x": 2,
+	    "y": 282
+	   },
+	   "items": [
+	    {
+	     "type": "transparentFilledRectangle",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ],
+	     "colorLine": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ]
+	    },
+	    {
+	     "type": "label",
+	     "name": "labelName",
+	     "font": "small",
+	     "alignment": "left",
+	     "color": "white",
+	     "position": {
+	      "x": 4,
+	      "y": 2
+	     }
+	    },
+	    {
+	     "type": "transparentFilledRectangle",
+	     "name": "hoverImage",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      0
+	     ],
+	     "colorLine": [
+	      255,
+	      255,
+	      0,
+	      255
+	     ]
+	    }
+	   ]
+	  },
+	  {
+	   "type": "item",
+	   "position": {
+	    "x": 2,
+	    "y": 302
+	   },
+	   "items": [
+	    {
+	     "type": "transparentFilledRectangle",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ],
+	     "colorLine": [
+	      0,
+	      0,
+	      0,
+	      128
+	     ]
+	    },
+	    {
+	     "type": "label",
+	     "name": "labelName",
+	     "font": "small",
+	     "alignment": "left",
+	     "color": "white",
+	     "position": {
+	      "x": 4,
+	      "y": 2
+	     }
+	    },
+	    {
+	     "type": "transparentFilledRectangle",
+	     "name": "hoverImage",
+	     "visible": false,
+	     "rect": {
+	      "x": 0,
+	      "y": 0,
+	      "w": 300,
+	      "h": 19
+	     },
+	     "color": [
+	      0,
+	      0,
+	      0,
+	      0
+	     ],
+	     "colorLine": [
+	      255,
+	      255,
+	      0,
+	      255
+	     ]
+	    }
+	   ]
+	  },
+	  {
+	   "name": "slider",
+	   "type": "slider",
+	   "orientation": "vertical",
+	   "position": {
+	    "x": 302,
+	    "y": 2
+	   },
+	   "size": 320,
+	   "callback": "sliderMove",
+	   "itemsVisible": 16,
+	   "itemsTotal": 16,
+	   "selected": 0,
+	   "style": "blue",
+	   "scrollBounds": {
+	    "x": -302,
+	    "y": 0,
+	    "w": 320,
+	    "h": 320
+	   },
+	   "panningStep": 20
+	  }
+	 ]
+	}
+}

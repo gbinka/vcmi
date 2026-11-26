@@ -16,6 +16,7 @@
 #include "filesystem/Filesystem.h"
 #include "lib/CRandomGenerator.h"
 #include "json/JsonUtils.h"
+#include "battle/BattleAIModelSelection.h"
 
 #include "../../BattleAI/BattleAI.h"
 #include "../../StupidAI/StupidAI.h"
@@ -182,6 +183,54 @@ namespace
 		return model.get();
 	}
 
+	// Model explicitly chosen by the player (battle window dropdown).
+	// An empty selection means "use mmai-settings.json" (see GetModel).
+	Schema::IModel * GetSelectedModel(const std::string & selection, const std::string & key)
+	{
+		if(selection.empty())
+			return GetModel(key);
+
+		const auto * repo = GetModelRepository();
+		const auto cacheKey = "selected:" + selection;
+
+		{
+			auto lock = std::lock_guard<std::mutex>(repo->mutex);
+			auto it = repo->models.find(cacheKey);
+			if(it != repo->models.end())
+				return it->second.first.get();
+
+			std::shared_ptr<Schema::IModel> model = nullptr;
+			std::string path = selection;
+
+			if(BattleAIModelSelection::isScripted(selection))
+			{
+				model = std::make_shared<ScriptedModel>(selection);
+			}
+			else
+			{
+				path = "MMAI/models/" + selection;
+				try
+				{
+					logAi->info("MMAI: loading user-selected model: %s", path);
+					model = CreateNNModel(path, repo->temperature, repo->seed);
+				}
+				catch(std::exception & e)
+				{
+					logAi->error("MMAI: load error for user-selected model %s: %s", path, std::string(e.what()));
+				}
+			}
+
+			if(model)
+			{
+				repo->models.try_emplace(cacheKey, model, path);
+				return model.get();
+			}
+		}
+
+		logAi->error("MMAI: user-selected model %s unavailable, using defaults for %s", selection, key);
+		return GetModel(key);
+	}
+
 	// Convert a memory address for logging purposes
 	std::string MakeAddrStr(const void * p)
 	{
@@ -260,6 +309,7 @@ void Router::onNewSystemMessageReceived(const std::string & msg) const
 void Router::activeStack(const BattleID & bid, const CStack * astack)
 {
 	MMAI_LOG_TAG;
+	maybeSwitchModel();
 	bai->activeStack(bid, astack);
 }
 
@@ -386,9 +436,18 @@ void Router::battleStart(
 		if(cb->getBattle(bid)->battleGetWallState(EWallPart::GATE) != EWallState::NONE)
 			modelkey += ".siege";
 
-		model = GetModel(modelkey);
+		activeSelection = BattleAIModelSelection::get();
+		model = GetSelectedModel(activeSelection, modelkey);
+		startArgs = StartArgs{bid, army1, army2, tile, hero1, hero2, side, replayAllowed, modelkey};
+		logAi->info("MMAI: %s battle model: %s", modelkey, activeSelection.empty() ? "<mmai-settings.json>" : activeSelection);
 	}
 
+	setupBAI(model, modelkey, side);
+	bai->battleStart(bid, army1, army2, tile, hero1, hero2, side, replayAllowed);
+}
+
+void Router::setupBAI(Schema::IModel * model, const std::string & modelkey, BattleSide side)
+{
 	logtag = basetag + ".v" + std::to_string(model->getVersion());
 	LogTag _2(logtag + "." + __func__);
 
@@ -451,8 +510,29 @@ void Router::battleStart(
 		default:
 			THROW_FORMAT("Unexpected model type: %d", EI(model->getType()));
 	}
+}
 
-	bai->battleStart(bid, army1, army2, tile, hero1, hero2, side, replayAllowed);
+void Router::maybeSwitchModel()
+{
+	// Only for regular gameplay (not training) and only after battleStart
+	if(baggage || !startArgs)
+		return;
+
+	auto selection = BattleAIModelSelection::get();
+	if(selection == activeSelection)
+		return;
+
+	const auto & a = *startArgs;
+	logAi->info(
+		"MMAI: switching %s model mid-battle: %s -> %s",
+		a.modelkey,
+		activeSelection.empty() ? "<mmai-settings.json>" : activeSelection,
+		selection.empty() ? "<mmai-settings.json>" : selection
+	);
+	activeSelection = selection;
+	auto * model = GetSelectedModel(selection, a.modelkey);
+	setupBAI(model, a.modelkey, a.side);
+	bai->battleStart(a.bid, a.army1, a.army2, a.tile, a.hero1, a.hero2, a.side, a.replayAllowed);
 }
 
 void Router::battleTriggerEffect(const BattleID & bid, const BattleTriggerEffect & bte)

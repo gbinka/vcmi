@@ -27,6 +27,7 @@ class HeroInfoBasicPanel;
 class StackInfoBasicPanel;
 class QuickSpellPanel;
 class UnitActionPanel;
+class ComboBox;
 
 /// GUI object that handles functionality of panel at the bottom of combat screen
 class BattleWindow : public InterfaceObjectConfigurable
@@ -88,6 +89,12 @@ class BattleWindow : public InterfaceObjectConfigurable
 	void createStickyHeroInfoWindows();
 	void createQuickSpellWindow();
 	void createTimerInfoWindows();
+
+	/// dropdown selecting the MMAI model that controls the enemy army
+	void createMMAIModelSelector();
+	void updateMMAIModelSelectorText();
+	std::shared_ptr<ComboBox> mmaiModelSelector;
+	std::vector<std::string> mmaiModelOptions;
 
 	std::shared_ptr<BattleConsole> buildBattleConsole(const JsonNode &) const;
 

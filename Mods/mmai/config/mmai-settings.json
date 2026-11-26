@@ -10,8 +10,8 @@
     "      not yet configurable (changing the value here has no effect)."
   ],
   "models": {
-    "attacker": "attacker-nkjrmrsq-202509291846.onnx",
-    "defender": "defender-zvytfdpo-best48.onnx"
+    "attacker": "homm_target_v15_best.onnx",
+    "defender": "homm_target_v15_best.onnx"
   },
   "fallback": "BattleAI",
   "temperature": 0,

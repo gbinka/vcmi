@@ -50,7 +50,8 @@ std::shared_ptr<CGlobalAI> AIFactory::createAdventureAI(const std::string & name
 	}
 #endif
 
-	auto ret = std::make_shared<CEmptyAI>();
+	// "EmptyAI" (and unknown names): passive on the adventure map, battles via combatEnemyAI
+	auto ret = std::make_shared<CEmptyAdventureAI>();
 	ret->dllName = name;
 	return ret;
 }

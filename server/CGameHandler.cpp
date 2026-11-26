@@ -526,8 +526,19 @@ void CGameHandler::init(StartInfo *si, Load::ProgressAccumulator & progressTrack
 		turnOrder->addPlayer(elem.first);
 
 	configureReplayLog(true);
-	ML(si->mlconfig.init(settings));
-	ML(mlplugin = std::make_unique<ML::ServerPlugin>(this, gs.get(), si->mlconfig));
+#ifdef ENABLE_ML
+	// The ML server plugin (random armies, hero pools, stats...) is only meant for
+	// games started by mlclient-cli / vcmi-gym, which set VCMI_ML_SERVER_PLUGIN=1.
+	if(const char * mlenv = std::getenv("VCMI_ML_SERVER_PLUGIN"); mlenv && std::string(mlenv) == "1")
+	{
+		si->mlconfig.init(settings);
+		mlplugin = std::make_unique<ML::ServerPlugin>(this, gs.get(), si->mlconfig);
+	}
+	else
+	{
+		logGlobal->info("ML server plugin disabled (regular game)");
+	}
+#endif
 }
 
 void CGameHandler::setPortalDwelling(const CGTownInstance * town, bool forced=false, bool clear = false)

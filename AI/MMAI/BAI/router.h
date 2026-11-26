@@ -72,6 +72,25 @@ public:
 	void yourTacticPhase(const BattleID & bid, int distance) override;
 
 private:
+	struct StartArgs
+	{
+		BattleID bid;
+		const CCreatureSet * army1;
+		const CCreatureSet * army2;
+		int3 tile;
+		const CGHeroInstance * hero1;
+		const CGHeroInstance * hero2;
+		BattleSide side;
+		bool replayAllowed;
+		std::string modelkey;
+	};
+
+	void setupBAI(Schema::IModel * model, const std::string & modelkey, BattleSide side);
+	void maybeSwitchModel();
+
+	std::optional<StartArgs> startArgs;
+	std::string activeSelection;
+
 	std::shared_ptr<Environment> env;
 	std::shared_ptr<CBattleCallback> cb;
 	std::shared_ptr<CBattleGameInterface> bai; // calls will be delegated to this object

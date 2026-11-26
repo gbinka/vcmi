@@ -170,7 +170,7 @@ namespace
 		BattleHexArray knownAccessible = vacatedHexes;
 		for(const auto & hex : enemy->getHexes())
 			knownAccessible.checkAndPush(hex);
-		const auto reachabilityParams = ReachabilityInfo::Parameters(enemy->unitSide(), enemy, enemy->getPosition(), knownAccessible);
+		const auto reachabilityParams = ReachabilityInfo::Parameters(target->unitSide(), enemy, enemy->getPosition(), knownAccessible);
 		const auto reachability = battle->getReachability(reachabilityParams);
 		const auto availableHexes = battle->battleGetAvailableHexes(reachability, enemy, false);
 

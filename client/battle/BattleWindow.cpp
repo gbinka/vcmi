@@ -33,6 +33,9 @@
 #include "render/Canvas.h"
 #include "render/IRenderHandler.h"
 #include "../widgets/Buttons.h"
+#include "../widgets/ComboBox.h"
+#include "../render/Colors.h"
+#include "../render/EFont.h"
 #include "../widgets/Images.h"
 #include "../windows/CCreatureWindow.h"
 #include "../windows/CMarketWindow.h"
@@ -41,6 +44,8 @@
 #include "../windows/settings/SettingsMainWindow.h"
 
 #include "../../lib/CConfigHandler.h"
+#include "../../lib/battle/BattleAIModelSelection.h"
+#include "../../lib/filesystem/Filesystem.h"
 #include "../../lib/CStack.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/StartInfo.h"
@@ -131,6 +136,7 @@ BattleWindow::BattleWindow(BattleInterface & Owner)
 	createQuickSpellWindow();
 	createStickyHeroInfoWindows();
 	createTimerInfoWindows();
+	createMMAIModelSelector();
 
 	if ( owner.isInTacticsMode() )
 		tacticPhaseStarted();
@@ -138,6 +144,108 @@ BattleWindow::BattleWindow(BattleInterface & Owner)
 		tacticPhaseEnded();
 
 	addUsedEvents(LCLICK | KEYBOARD);
+}
+
+namespace
+{
+	const std::string MMAI_MODELS_PREFIX = "MMAI/MODELS/";
+
+	std::string mmaiModelDisplayName(const std::string & option)
+	{
+		if(option.empty())
+			return "Default (mmai-settings.json)";
+		if(BattleAIModelSelection::isScripted(option))
+			return option + " (scripted bot)";
+		if(boost::algorithm::iends_with(option, ".onnx"))
+			return option.substr(0, option.size() - 5);
+		return option;
+	}
+}
+
+void BattleWindow::createMMAIModelSelector()
+{
+	const auto & ai = settings["ai"];
+	bool mmaiUsed = ai["combatEnemyAI"].String() == "MMAI" || ai["combatNeutralAI"].String() == "MMAI" || ai["combatAlliedAI"].String() == "MMAI";
+	if(!mmaiUsed)
+		return;
+
+	mmaiModelOptions.clear();
+	mmaiModelOptions.emplace_back("");
+
+	std::vector<std::string> onnxFiles;
+	auto files = CResourceHandler::get()->getFilteredFiles([](const ResourcePath & res)
+	{
+		return res.getType() == EResType::AI_MODEL && boost::algorithm::istarts_with(res.getName(), MMAI_MODELS_PREFIX);
+	});
+	for(const auto & res : files)
+	{
+		std::string name = res.getOriginalName();
+		auto slash = name.find_last_of('/');
+		if(slash != std::string::npos)
+			name = name.substr(slash + 1);
+		if(!boost::algorithm::iends_with(name, ".onnx"))
+			name += ".onnx";
+		onnxFiles.push_back(name);
+	}
+	// newest custom models (homm_*) first, then the rest alphabetically
+	std::sort(onnxFiles.begin(), onnxFiles.end(), [](const std::string & a, const std::string & b)
+	{
+		bool ah = boost::algorithm::istarts_with(a, "homm_");
+		bool bh = boost::algorithm::istarts_with(b, "homm_");
+		if(ah != bh)
+			return ah;
+		return boost::algorithm::to_lower_copy(a) < boost::algorithm::to_lower_copy(b);
+	});
+	for(const auto & f : onnxFiles)
+		mmaiModelOptions.push_back(f);
+
+	for(const auto * scripted : {"BattleAI", "StupidAI", "VIPBot", "HARBot"})
+		mmaiModelOptions.emplace_back(scripted);
+
+	auto current = BattleAIModelSelection::get();
+	if(!vstd::contains(mmaiModelOptions, current))
+		mmaiModelOptions.push_back(current); // keep showing a model that is no longer installed
+
+	OBJECT_CONSTRUCTION;
+	const JsonNode config(JsonPath::builtin("config/widgets/mmaiModelSelector.json"));
+	mmaiModelSelector = std::dynamic_pointer_cast<ComboBox>(buildWidget(config));
+	if(!mmaiModelSelector)
+		return;
+
+	mmaiModelSelector->onConstructItems = [this](std::vector<const void *> & out)
+	{
+		for(const auto & option : mmaiModelOptions)
+			out.push_back(&option);
+	};
+	mmaiModelSelector->getItemText = [](int, const void * item)
+	{
+		return mmaiModelDisplayName(*static_cast<const std::string *>(item));
+	};
+	mmaiModelSelector->onSetItem = [this](const void * item)
+	{
+		const auto & option = *static_cast<const std::string *>(item);
+		BattleAIModelSelection::set(option);
+		updateMMAIModelSelectorText();
+		if(console)
+			console->addText("Enemy battle AI model: " + mmaiModelDisplayName(option));
+	};
+
+	// centered at the top of the battlefield, below the embedded stack queue (if any)
+	Rect field = owner.fieldController ? owner.fieldController->pos : pos;
+	int y = field.y + 4;
+	if(queue && queue->pos.y >= field.y && queue->pos.y < field.y + 100)
+		y = queue->pos.y + queue->pos.h + 4;
+	mmaiModelSelector->moveTo(Point(field.x + (field.w - mmaiModelSelector->pos.w) / 2, y));
+
+	updateMMAIModelSelectorText();
+}
+
+void BattleWindow::updateMMAIModelSelectorText()
+{
+	if(!mmaiModelSelector)
+		return;
+	mmaiModelSelector->setTextOverlay("AI: " + mmaiModelDisplayName(BattleAIModelSelection::get()), FONT_SMALL, Colors::WHITE);
+	redraw();
 }
 
 void BattleWindow::createQueue()
@@ -1008,6 +1116,9 @@ void BattleWindow::showAll(Canvas & to)
 void BattleWindow::show(Canvas & to)
 {
 	CIntObject::show(to);
+	// the battlefield is re-rendered every frame and would cover the selector otherwise
+	if(mmaiModelSelector && !mmaiModelSelector->isDisabled())
+		mmaiModelSelector->showAll(to);
 	GAME->interface()->cingconsole->show(to);
 }
 

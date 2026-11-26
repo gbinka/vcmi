@@ -404,6 +404,14 @@ namespace ML {
 		baggage->seed = a.seed;
 		baggage->temperature = a.temperature;
 
+		// Enables ML::ServerPlugin in the (in-process) server. Regular GUI games
+		// started by vcmiclient do not set it, so normal maps work in ML builds.
+#ifdef _WIN32
+		_putenv_s("VCMI_ML_SERVER_PLUGIN", "1");
+#else
+		setenv("VCMI_ML_SERVER_PLUGIN", "1", 1);
+#endif
+
 		Settings(settings.write({"adventure", "quickCombat"}))->Bool() = headless;
 		Settings(settings.write({"session", "headless"}))->Bool() = headless;
 		Settings(settings.write({"session", "onlyai"}))->Bool() = headless;

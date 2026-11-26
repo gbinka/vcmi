@@ -273,7 +273,7 @@ void BattleResultProcessor::endBattle(const CBattleInfoCallback & battle)
 	if(heroDefender)
 		battleResult->exp[BattleSide::DEFENDER] = heroDefender->calculateXp(battleResult->exp[BattleSide::DEFENDER]);
 
-	ML(gameHandler->mlplugin->endBattleHook(battleResult, heroAttacker, heroDefender));
+	ML(if(gameHandler->mlplugin) gameHandler->mlplugin->endBattleHook(battleResult, heroAttacker, heroDefender));
 
 	const auto * defenderPlayer = gameHandler->gameInfo().tryGetPlayerState(battle.getBattle()->getSidePlayer(BattleSide::DEFENDER));
 	bool isDefenderHuman = defenderPlayer && defenderPlayer->isHuman();

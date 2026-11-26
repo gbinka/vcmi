@@ -15,6 +15,7 @@
 #include "../../lib/battle/BattleAction.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/CConfigHandler.h"
 
 void CEmptyAI::initGameInterface(std::shared_ptr<Environment> ENV, std::shared_ptr<CCallback> CB, AutocombatPreferences AP)
 {
@@ -72,6 +73,65 @@ void CEmptyAI::showMapObjectSelectDialog(QuestionID questionID, const Component 
 }
 
 std::optional<BattleAction> CEmptyAI::makeSurrenderRetreatDecision(const BattleID & battleID, const BattleStateInfoForRetreat & battleState)
+{
+	return std::nullopt;
+}
+
+std::string CEmptyAdventureAI::getBattleAIName() const
+{
+	const auto & node = settings["ai"]["combatEnemyAI"];
+	if(node.getType() == JsonNode::JsonType::DATA_STRING && !node.String().empty() && node.String() != "EmptyAI")
+		return node.String();
+	return "BattleAI";
+}
+
+void CEmptyAdventureAI::initGameInterface(std::shared_ptr<Environment> ENV, std::shared_ptr<CCallback> CB, AutocombatPreferences AP)
+{
+	cb = CB;
+	cbc = CB;
+	env = ENV;
+	autocombatPreferences = AP;
+	human = false;
+	playerID = cb->getPlayerID().value();
+}
+
+void CEmptyAdventureAI::yourTurn(QuestionID questionID)
+{
+	cb->selectionMade(0, questionID);
+	cb->endTurn();
+}
+
+void CEmptyAdventureAI::heroGotLevel(const CGHeroInstance *hero, PrimarySkill pskill, const std::vector<SecondarySkill> &skills, bool moreLevelsFollow, QuestionID questionID)
+{
+	cb->selectionMade(CRandomGenerator::getDefault().nextInt((int)skills.size() - 1), questionID);
+}
+
+void CEmptyAdventureAI::commanderGotLevel(const CCommanderInstance * commander, std::vector<ui32> skills, bool moreLevelsFollow, QuestionID questionID)
+{
+	cb->selectionMade(CRandomGenerator::getDefault().nextInt((int)skills.size() - 1), questionID);
+}
+
+void CEmptyAdventureAI::showBlockingDialog(const std::string &text, const std::vector<Component> &components, QuestionID questionID, const int soundID, bool selection, bool cancel, bool safeToAutoaccept)
+{
+	cb->selectionMade(0, questionID);
+}
+
+void CEmptyAdventureAI::showTeleportDialog(const CGHeroInstance * hero, TeleportChannelID channel, TTeleportExitsList exits, bool impassable, QuestionID questionID)
+{
+	cb->selectionMade(0, questionID);
+}
+
+void CEmptyAdventureAI::showGarrisonDialog(const CArmedInstance * up, const CGHeroInstance * down, bool removableUnits, QuestionID questionID, const MetaString & customTitle)
+{
+	cb->selectionMade(0, questionID);
+}
+
+void CEmptyAdventureAI::showMapObjectSelectDialog(QuestionID questionID, const Component & icon, const MetaString & title, const MetaString & description, const std::vector<ObjectInstanceID> & objects)
+{
+	cb->sendQuestionAnswer(std::nullopt, questionID);
+}
+
+std::optional<BattleAction> CEmptyAdventureAI::makeSurrenderRetreatDecision(const BattleID & battleID, const BattleStateInfoForRetreat & battleState)
 {
 	return std::nullopt;
 }

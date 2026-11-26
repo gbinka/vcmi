@@ -107,7 +107,7 @@ void BattleProcessor::restartBattle(const BattleID & battleID, const CArmedInsta
 	bc.battleID = battleID;
 	gameHandler->sendAndApply(bc);
 
-	ML(gameHandler->mlplugin->startBattleHook(army1, army2, hero1, hero2));
+	ML(if(gameHandler->mlplugin) gameHandler->mlplugin->startBattleHook(army1, army2, hero1, hero2));
 	startBattle(army1, army2, tile, hero1, hero2, layout, town, true);
 }
 
@@ -120,7 +120,7 @@ void BattleProcessor::startBattle(const CArmedInstance *army1, const CArmedInsta
 	BattleSideArray<const CArmedInstance *> armies{army1, army2};
 	BattleSideArray<const CGHeroInstance*>heroes{hero1, hero2};
 
-	const bool regenerateLayout = IS_ML && (
+	const bool regenerateLayout = IS_ML && gameHandler->mlplugin && (
 		gameHandler->mlplugin->config.randomTerrainChance > 0 ||
 		gameHandler->mlplugin->config.randomArmies ||
 		gameHandler->mlplugin->config.creatureBankChance > 0 ||
@@ -209,7 +209,7 @@ void BattleProcessor::startBattle(const CArmedInstance *army1, const CArmedInsta
 {
 	const CGHeroInstance* hero1 = army1->ID == Obj::HERO ? dynamic_cast<const CGHeroInstance*>(army1) : nullptr;
 	const CGHeroInstance* hero2 = army2->ID == Obj::HERO ? dynamic_cast<const CGHeroInstance*>(army2) : nullptr;
-	ML(gameHandler->mlplugin->startBattleHook(army1, army2, hero1, hero2));
+	ML(if(gameHandler->mlplugin) gameHandler->mlplugin->startBattleHook(army1, army2, hero1, hero2));
 
 	startBattle(army1, army2, army2->visitablePos(),
 		hero1,
@@ -262,7 +262,10 @@ BattleID BattleProcessor::setupBattle(int3 tile, BattleSideArray<const CArmedIns
 
 	auto battleLayout = layout;
 	ui32 seed = 0;
-	ML(gameHandler->mlplugin->setupBattleHook(gameHandler->gameInfo(), armies[BattleSide::ATTACKER], armies[BattleSide::DEFENDER], town, terrain, battlefieldType, battleLayout, seed));
+	#ifdef ENABLE_ML
+	if(gameHandler->mlplugin)
+		gameHandler->mlplugin->setupBattleHook(gameHandler->gameInfo(), armies[BattleSide::ATTACKER], armies[BattleSide::DEFENDER], town, terrain, battlefieldType, battleLayout, seed);
+#endif
 
 	//send info about battles
 	BattleStart bs;
@@ -279,7 +282,7 @@ BattleID BattleProcessor::setupBattle(int3 tile, BattleSideArray<const CArmedIns
 
 	bool onlyOnePlayerHuman = isDefenderHuman != isAttackerHuman;
 	bs.info->replayAllowed = topBattleActivity == nullptr && onlyOnePlayerHuman;
-	ML(bs.info->replayAllowed = true);
+	ML(if(gameHandler->mlplugin) bs.info->replayAllowed = true);
 
 	gameHandler->sendAndApply(bs);
 
